@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Service — ServeEase</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .booking-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+      align-items: start;
+    }
+    .booking-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+    }
+    .booking-panel h3 { margin-bottom: 20px; }
+
+    /* Step 1 - Service */
+    .service-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-bottom: 10px;
+    }
+    .service-option:hover { border-color: var(--brand); background: var(--brand-light); }
+    .service-option.selected { border-color: var(--brand); background: var(--brand-light); }
+    .service-option img { width: 64px; height: 48px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; }
+    .svc-opt-name { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+    .svc-opt-sub { font-size: 0.78rem; color: var(--text-3); margin-top: 2px; }
+    .svc-opt-price { margin-left: auto; font-weight: 800; color: var(--brand); font-family: var(--font-display); font-size: 0.95rem; flex-shrink: 0; }
+    .radio-indicator {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .service-option.selected .radio-indicator { border-color: var(--brand); background: var(--brand); }
+    .service-option.selected .radio-indicator::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+
+    /* Step 2 - Date & Time */
+    .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .calendar-header h4 { font-size: 1rem; }
+    .cal-nav { width: 32px; height: 32px; border-radius: var(--radius-full); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+    .cal-nav:hover { border-color: var(--brand); color: var(--brand); }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 20px; }
+    .cal-day-header { font-size: 0.72rem; font-weight: 700; text-align: center; color: var(--text-3); padding: 4px 0; }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      border: 1px solid transparent;
+    }
+    .cal-day:hover:not(.disabled):not(.empty) { background: var(--brand-light); color: var(--brand); }
+    .cal-day.selected { background: var(--brand); color: #fff; }
+    .cal-day.today { border-color: var(--brand); color: var(--brand); font-weight: 700; }
+    .cal-day.disabled { color: var(--text-3); cursor: default; opacity: 0.4; }
+    .cal-day.empty { cursor: default; }
+    .time-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .time-slot {
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      color: var(--text-2);
+    }
+    .time-slot:hover:not(.unavail) { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+    .time-slot.selected { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .time-slot.unavail { opacity: 0.35; cursor: not-allowed; background: var(--surface2); }
+
+    /* Step 3 - Address */
+    .address-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .address-card:hover { border-color: var(--brand); }
+    .address-card.selected { border-color: var(--brand); background: var(--brand-light); }
+    .addr-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--brand-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .addr-label { font-size: 0.8rem; font-weight: 700; color: var(--brand); text-transform: uppercase; margin-bottom: 2px; }
+    .addr-text { font-size: 0.85rem; color: var(--text-2); }
+    .add-addr-btn {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-3);
+      transition: all var(--transition);
+    }
+    .add-addr-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* Step 4 - Payment Summary */
+    .summary-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .summary-item:last-of-type { border-bottom: none; }
+    .summary-item.total { font-weight: 800; font-size: 1rem; color: var(--text); }
+    .coupon-row { display: flex; gap: 8px; margin: 16px 0; }
+    .payment-methods { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .payment-method {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .payment-method:hover { border-color: var(--brand); }
+    .payment-method.selected { border-color: var(--brand); background: var(--brand-light); }
+    .pm-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; background: var(--surface2); font-size: 1rem; flex-shrink: 0; }
+    .pm-radio { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); }
+    .payment-method.selected .pm-radio { background: var(--brand); border-color: var(--brand); }
+
+    /* Order Summary Sidebar */
+    .order-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+    }
+    .order-summary h4 { margin-bottom: 16px; }
+    .os-service { display: flex; gap: 12px; margin-bottom: 16px; }
+    .os-service img { width: 64px; height: 48px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; }
+    .os-name { font-size: 0.875rem; font-weight: 700; color: var(--text); }
+    .os-sub { font-size: 0.75rem; color: var(--text-3); margin-top: 2px; }
+    .os-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text-2); }
+    .os-row:last-of-type { border-bottom: none; }
+    .os-total { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; color: var(--text); margin-top: 8px; }
+    .os-saving { background: #DCFCE7; border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.8rem; color: #16A34A; font-weight: 600; margin-top: 12px; text-align: center; }
+
+    /* Nav Buttons */
+    .step-nav { display: flex; gap: 12px; margin-top: 24px; }
+
+    @media (max-width: 768px) {
+      .booking-grid { grid-template-columns: 1fr; }
+      .order-summary { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="#5B4FFF"/><path d="M7 14C7 10.134 10.134 7 14 7C17.866 7 21 10.134 21 14" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="18" r="3" fill="white"/></svg>
+    ServeEase
+  </a>
+  <div style="flex:1;"></div>
+  <div class="navbar-actions">
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <svg id="theme-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <a href="index.html" class="btn-ghost">← Back</a>
+  </div>
+</nav>
+
+<div class="booking-container">
+  <h2 style="margin-bottom:8px;">Book Your Service</h2>
+  <p style="margin-bottom:28px;">Complete the steps below to confirm your booking.</p>
+
+  <!-- Progress Steps -->
+  <div class="progress-steps" id="progress-steps">
+    <div class="step-item active" data-step="1">
+      <div class="step-circle">1</div>
+      <div class="step-label">Select Service</div>
+    </div>
+    <div class="step-item" data-step="2">
+      <div class="step-circle">2</div>
+      <div class="step-label">Date & Time</div>
+    </div>
+    <div class="step-item" data-step="3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Your Address</div>
+    </div>
+    <div class="step-item" data-step="4">
+      <div class="step-circle">4</div>
+      <div class="step-label">Payment</div>
+    </div>
+  </div>
+
+  <div class="booking-grid">
+    <!-- Steps Content -->
+    <div>
+      <!-- Step 1 -->
+      <div class="booking-panel" id="step-1">
+        <h3>Choose Your Package</h3>
+
+        <div class="service-option selected" onclick="selectService(this)">
+          <div class="radio-indicator"></div>
+          <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=128&q=80" alt="" />
+          <div>
+            <div class="svc-opt-name">Full Home Deep Clean – 1BHK</div>
+            <div class="svc-opt-sub">2 professionals · ~2 hrs · All materials included</div>
+          </div>
+          <div class="svc-opt-price">₹999</div>
+        </div>
+
+        <div class="service-option" onclick="selectService(this)">
+          <div class="radio-indicator"></div>
+          <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=128&q=80" alt="" />
+          <div>
+            <div class="svc-opt-name">Full Home Deep Clean – 2BHK</div>
+            <div class="svc-opt-sub">2 professionals · ~3 hrs · All materials included</div>
+          </div>
+          <div class="svc-opt-price">₹1,499</div>
+        </div>
+
+        <div class="service-option" onclick="selectService(this)">
+          <div class="radio-indicator"></div>
+          <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=128&q=80" alt="" />
+          <div>
+            <div class="svc-opt-name">Full Home Deep Clean – 3BHK</div>
+            <div class="svc-opt-sub">3 professionals · ~4 hrs · All materials included</div>
+          </div>
+          <div class="svc-opt-price">₹1,999</div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-primary" onclick="goToStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="booking-panel" id="step-2" style="display:none;">
+        <h3>Choose Date & Time</h3>
+
+        <div class="calendar-header">
+          <h4>May 2025</h4>
+          <div style="display:flex;gap:8px;">
+            <button class="cal-nav">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="cal-nav">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="calendar-grid">
+          <div class="cal-day-header">Sun</div><div class="cal-day-header">Mon</div><div class="cal-day-header">Tue</div><div class="cal-day-header">Wed</div><div class="cal-day-header">Thu</div><div class="cal-day-header">Fri</div><div class="cal-day-header">Sat</div>
+          <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day disabled">1</div><div class="cal-day disabled">2</div><div class="cal-day disabled">3</div><div class="cal-day disabled">4</div>
+          <div class="cal-day disabled">5</div><div class="cal-day today" onclick="selectDay(this)">6</div><div class="cal-day" onclick="selectDay(this)">7</div><div class="cal-day selected" onclick="selectDay(this)">8</div><div class="cal-day" onclick="selectDay(this)">9</div><div class="cal-day" onclick="selectDay(this)">10</div><div class="cal-day" onclick="selectDay(this)">11</div>
+          <div class="cal-day" onclick="selectDay(this)">12</div><div class="cal-day" onclick="selectDay(this)">13</div><div class="cal-day" onclick="selectDay(this)">14</div><div class="cal-day" onclick="selectDay(this)">15</div><div class="cal-day" onclick="selectDay(this)">16</div><div class="cal-day" onclick="selectDay(this)">17</div><div class="cal-day" onclick="selectDay(this)">18</div>
+          <div class="cal-day" onclick="selectDay(this)">19</div><div class="cal-day" onclick="selectDay(this)">20</div><div class="cal-day" onclick="selectDay(this)">21</div><div class="cal-day" onclick="selectDay(this)">22</div><div class="cal-day" onclick="selectDay(this)">23</div><div class="cal-day" onclick="selectDay(this)">24</div><div class="cal-day" onclick="selectDay(this)">25</div>
+          <div class="cal-day" onclick="selectDay(this)">26</div><div class="cal-day" onclick="selectDay(this)">27</div><div class="cal-day" onclick="selectDay(this)">28</div><div class="cal-day" onclick="selectDay(this)">29</div><div class="cal-day" onclick="selectDay(this)">30</div><div class="cal-day" onclick="selectDay(this)">31</div>
+        </div>
+
+        <h4 style="margin-bottom:12px;">Select Time Slot</h4>
+        <div class="time-slots">
+          <div class="time-slot unavail">7:00 AM</div>
+          <div class="time-slot unavail">8:00 AM</div>
+          <div class="time-slot unavail">9:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">10:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">11:00 AM</div>
+          <div class="time-slot selected" onclick="selectTime(this)">12:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">2:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">3:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">4:00 PM</div>
+          <div class="time-slot unavail">5:00 PM</div>
+          <div class="time-slot unavail">6:00 PM</div>
+          <div class="time-slot unavail">7:00 PM</div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-ghost" onclick="goToStep(1)">← Back</button>
+          <button class="btn-primary" onclick="goToStep(3)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="booking-panel" id="step-3" style="display:none;">
+        <h3>Select Address</h3>
+
+        <div class="address-card selected" onclick="selectAddress(this)">
+          <div class="addr-icon">🏠</div>
+          <div>
+            <div class="addr-label">Home</div>
+            <div class="addr-text">204, Andheri West, Yari Road, Mumbai – 400058</div>
+          </div>
+          <div class="radio-indicator" style="margin-left:auto;"></div>
+        </div>
+        <div class="address-card" onclick="selectAddress(this)">
+          <div class="addr-icon">🏢</div>
+          <div>
+            <div class="addr-label">Office</div>
+            <div class="addr-text">Level 12, Bandra Kurla Complex, Mumbai – 400051</div>
+          </div>
+          <div class="radio-indicator" style="margin-left:auto;"></div>
+        </div>
+        <div class="add-addr-btn" onclick="showAddressForm()">
+          + Add New Address
+        </div>
+
+        <div id="new-addr-form" style="display:none;margin-top:16px;display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <div class="input-wrap"><label>Flat/House No.</label><input class="input-field" placeholder="e.g. 204" /></div>
+            <div class="input-wrap"><label>Building/Society</label><input class="input-field" placeholder="Building name" /></div>
+          </div>
+          <div class="input-wrap" style="margin-bottom:12px;"><label>Street / Area</label><input class="input-field" placeholder="Street, locality" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <div class="input-wrap"><label>City</label><select class="input-field"><option>Mumbai</option><option>Bangalore</option><option>Chennai</option></select></div>
+            <div class="input-wrap"><label>Pincode</label><input class="input-field" placeholder="400001" /></div>
+          </div>
+          <button class="btn-primary" style="width:100%;">Save Address</button>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-ghost" onclick="goToStep(2)">← Back</button>
+          <button class="btn-primary" onclick="goToStep(4)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="booking-panel" id="step-4" style="display:none;">
+        <h3>Payment Summary</h3>
+
+        <div class="coupon-row">
+          <input class="input-field" placeholder="Enter coupon code (e.g. FIRST300)" id="coupon-input" />
+          <button class="btn-secondary" style="white-space:nowrap;" onclick="applyCoupon()">Apply</button>
+        </div>
+
+        <div>
+          <div class="summary-item"><span>Full Home Deep Clean – 2BHK</span><span style="font-weight:600;">₹1,999</span></div>
+          <div class="summary-item"><span>Discount (25% off)</span><span style="color:var(--success);font-weight:600;">–₹500</span></div>
+          <div class="summary-item" id="coupon-row" style="display:none;"><span>Coupon: FIRST300</span><span style="color:var(--success);font-weight:600;">–₹300</span></div>
+          <div class="summary-item"><span>Platform Fee</span><span>₹29</span></div>
+          <div class="summary-item"><span>GST (18%)</span><span>₹269</span></div>
+          <div class="summary-item total"><span>Total Payable</span><span id="total-amt" style="color:var(--brand);">₹1,797</span></div>
+        </div>
+
+        <div class="divider"></div>
+        <h4 style="margin-bottom:12px;">Payment Method</h4>
+        <div class="payment-methods">
+          <div class="payment-method selected" onclick="selectPayment(this)">
+            <div class="pm-icon">💳</div>
+            <div>
+              <div style="font-weight:600;font-size:0.875rem;">UPI</div>
+              <div style="font-size:0.75rem;color:var(--text-3);">GPay, PhonePe, Paytm</div>
+            </div>
+            <div class="pm-radio"></div>
+          </div>
+          <div class="payment-method" onclick="selectPayment(this)">
+            <div class="pm-icon">🏦</div>
+            <div>
+              <div style="font-weight:600;font-size:0.875rem;">Credit / Debit Card</div>
+              <div style="font-size:0.75rem;color:var(--text-3);">Visa, Mastercard, RuPay</div>
+            </div>
+            <div class="pm-radio"></div>
+          </div>
+          <div class="payment-method" onclick="selectPayment(this)">
+            <div class="pm-icon">💰</div>
+            <div>
+              <div style="font-weight:600;font-size:0.875rem;">Net Banking</div>
+              <div style="font-size:0.75rem;color:var(--text-3);">All major banks</div>
+            </div>
+            <div class="pm-radio"></div>
+          </div>
+          <div class="payment-method" onclick="selectPayment(this)">
+            <div class="pm-icon">💵</div>
+            <div>
+              <div style="font-weight:600;font-size:0.875rem;">Pay After Service</div>
+              <div style="font-size:0.75rem;color:var(--text-3);">Cash or UPI after completion</div>
+            </div>
+            <div class="pm-radio"></div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-ghost" onclick="goToStep(3)">← Back</button>
+          <button class="btn-primary" style="flex:1;padding:13px;" onclick="confirmBooking()">
+            Confirm & Pay ₹1,797
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary Sidebar -->
+    <div class="order-summary">
+      <h4>Order Summary</h4>
+      <div class="os-service">
+        <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=128&q=80" alt="Clean" />
+        <div>
+          <div class="os-name">Full Home Deep Clean</div>
+          <div class="os-sub">2BHK · 3–4 hrs · 2 Professionals</div>
+        </div>
+      </div>
+      <div class="os-row"><span>Date</span><span style="font-weight:600;">Thu, May 8</span></div>
+      <div class="os-row"><span>Time</span><span style="font-weight:600;">12:00 PM</span></div>
+      <div class="os-row"><span>Location</span><span style="font-weight:600;">Andheri West</span></div>
+      <div class="os-row"><span>Professional</span><span style="font-weight:600;">Rajesh Kumar</span></div>
+      <div class="divider"></div>
+      <div class="os-row"><span>Service Price</span><span>₹1,499</span></div>
+      <div class="os-row"><span>Platform Fee</span><span>₹29</span></div>
+      <div class="os-row"><span>GST</span><span>₹269</span></div>
+      <div class="os-total"><span>Total</span><span style="color:var(--brand);">₹1,797</span></div>
+      <div class="os-saving">🎉 You're saving ₹500 today!</div>
+
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+        <div style="font-size:0.78rem;color:var(--text-3);text-align:center;display:flex;align-items:center;gap:6px;justify-content:center;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Your booking is protected by ServeEase Guarantee
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal" style="text-align:center;">
+    <div style="width:72px;height:72px;border-radius:50%;background:#DCFCE7;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+      <svg width="32" height="32" fill="none" stroke="#22C55E" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h3 style="margin-bottom:8px;">Booking Confirmed! 🎉</h3>
+    <p style="margin-bottom:6px;">Your booking ID is <strong style="color:var(--brand);">#SE-20847</strong></p>
+    <p style="font-size:0.85rem;margin-bottom:24px;">Rajesh Kumar will arrive on <strong>Thu, May 8</strong> at <strong>12:00 PM</strong> at Andheri West.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <a href="dashboard.html" class="btn-primary" style="display:block;padding:12px;text-align:center;">View My Bookings</a>
+      <a href="index.html" class="btn-ghost" style="display:block;padding:12px;text-align:center;">Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  let currentStep = 1;
+
+  function goToStep(step) {
+    document.getElementById('step-' + currentStep).style.display = 'none';
+    document.getElementById('step-' + step).style.display = 'block';
+    // Update progress
+    document.querySelectorAll('.step-item').forEach(el => {
+      const s = parseInt(el.dataset.step);
+      el.classList.remove('active', 'done');
+      if (s < step) el.classList.add('done');
+      else if (s === step) el.classList.add('active');
+    });
+    currentStep = step;
+    // Update done steps' circles
+    document.querySelectorAll('.step-item.done .step-circle').forEach(c => {
+      c.innerHTML = '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
+    });
+  }
+
+  function selectService(el) {
+    document.querySelectorAll('.service-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function selectDay(el) {
+    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function selectTime(el) {
+    document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function selectAddress(el) {
+    document.querySelectorAll('.address-card').forEach(a => a.classList.remove('selected'));
+    el.classList.add('selected');
+    // Update radio indicators
+    document.querySelectorAll('.address-card .radio-indicator').forEach(r => {
+      r.style.background = ''; r.style.borderColor = '';
+    });
+    el.querySelector('.radio-indicator').style.background = 'var(--brand)';
+    el.querySelector('.radio-indicator').style.borderColor = 'var(--brand)';
+  }
+
+  function selectPayment(el) {
+    document.querySelectorAll('.payment-method').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function showAddressForm() {
+    const f = document.getElementById('new-addr-form');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function applyCoupon() {
+    const val = document.getElementById('coupon-input').value.toUpperCase();
+    if (val === 'FIRST300') {
+      document.getElementById('coupon-row').style.display = 'flex';
+      document.getElementById('total-amt').textContent = '₹1,497';
+      showToast('Coupon applied! You saved ₹300', 'success');
+    } else {
+      showToast('Invalid coupon code', 'error');
+    }
+  }
+
+  function confirmBooking() {
+    document.getElementById('success-modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (!isDark) icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    else icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+  }
+
+  function showToast(msg, type='info') {
+    const icons = {
+      success: '<svg class="toast-icon" fill="none" stroke="#22C55E" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      error: '<svg class="toast-icon" fill="none" stroke="#EF4444" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+      info: '<svg class="toast-icon" fill="none" stroke="#5B4FFF" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'
+    };
+    const container = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = (icons[type]||icons.info) + `<span>${msg}</span>`;
+    container.appendChild(t);
+    setTimeout(() => { t.classList.add('removing'); setTimeout(()=>t.remove(),300); }, 3500);
+  }
+</script>
+</body>
+</html>

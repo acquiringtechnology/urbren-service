@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Services — ServeEase</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .listing-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      padding: 32px 0 64px;
+    }
+    /* Sidebar */
+    .filters-sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+      height: fit-content;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .filter-group h5 {
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .filter-options { display: flex; flex-direction: column; gap: 10px; }
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .filter-option input[type=checkbox] {
+      width: 16px; height: 16px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .filter-option:hover { color: var(--text); }
+    .filter-count { margin-left: auto; font-size: 0.75rem; color: var(--text-3); }
+    .range-slider { width: 100%; accent-color: var(--brand); }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-3); margin-top: 6px; }
+    .rating-options { display: flex; flex-direction: column; gap: 10px; }
+    .rating-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+      font-size: 0.85rem;
+    }
+    .rating-opt:hover, .rating-opt.active { background: var(--brand-light); color: var(--brand); }
+    .rating-opt input { accent-color: var(--brand); flex-shrink: 0; }
+
+    /* Listing Header */
+    .listing-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .listing-header h2 { font-size: 1.4rem; }
+    .listing-sort { display: flex; align-items: center; gap: 10px; }
+    .sort-select {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      cursor: pointer;
+    }
+    .view-toggle { display: flex; gap: 4px; background: var(--surface2); padding: 3px; border-radius: var(--radius-sm); }
+    .view-btn {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-3);
+      transition: all var(--transition);
+    }
+    .view-btn.active { background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm); }
+
+    /* Active Tags */
+    .active-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center; }
+    .filter-tag {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 12px;
+      background: var(--brand-light);
+      color: var(--brand);
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .filter-tag button { color: var(--brand); opacity: 0.7; line-height: 1; }
+    .filter-tag button:hover { opacity: 1; }
+
+    /* Services Grid */
+    .services-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .services-list.list-view { grid-template-columns: 1fr; }
+    .sl-card { cursor: pointer; }
+    .sl-img {
+      width: 100%; aspect-ratio: 16/10;
+      overflow: hidden;
+      background: var(--surface2);
+      position: relative;
+    }
+    .sl-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .sl-card:hover .sl-img img { transform: scale(1.06); }
+    .sl-body { padding: 16px; }
+    .sl-category { font-size: 0.72rem; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .sl-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .sl-desc { font-size: 0.8rem; color: var(--text-3); margin-bottom: 12px; }
+    .sl-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sl-price { font-size: 1rem; font-weight: 800; color: var(--brand); font-family: var(--font-display); }
+    .sl-price sub { font-size: 0.7rem; font-weight: 400; color: var(--text-3); }
+    .sl-meta { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--text-3); margin-top: 8px; flex-wrap: wrap; }
+    .sl-meta-item { display: flex; align-items: center; gap: 4px; }
+
+    /* List view card */
+    .services-list.list-view .sl-card .card-inner {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+    }
+    .services-list.list-view .sl-img { aspect-ratio: unset; height: 100%; min-height: 160px; }
+    .services-list.list-view .sl-body { padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; }
+
+    /* Pagination */
+    .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 40px; }
+    .page-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+    .page-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .page-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    /* Skeleton Cards */
+    .skeleton-card { pointer-events: none; }
+    .skel-img { aspect-ratio: 16/10; }
+    .skel-line { height: 14px; margin-bottom: 8px; }
+    .skel-line.short { width: 60%; }
+
+    @media (max-width: 1024px) {
+      .listing-layout { grid-template-columns: 240px 1fr; }
+      .services-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .listing-layout { grid-template-columns: 1fr; }
+      .filters-sidebar { position: static; }
+      .services-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .services-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="#5B4FFF"/><path d="M7 14C7 10.134 10.134 7 14 7C17.866 7 21 10.134 21 14" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="18" r="3" fill="white"/></svg>
+    ServeEase
+  </a>
+  <div class="navbar-location">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span>Mumbai</span>
+    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="navbar-search">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search for services…" />
+  </div>
+  <div class="navbar-actions">
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <svg id="theme-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <a href="dashboard.html" class="btn-ghost">Dashboard</a>
+    <button class="btn-primary">Login</button>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- Breadcrumb -->
+  <div style="padding-top:24px;">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <span>All Services</span>
+    </div>
+  </div>
+
+  <div class="listing-layout">
+    <!-- SIDEBAR FILTERS -->
+    <aside class="filters-sidebar">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h4>Filters</h4>
+        <button style="font-size:0.78rem;color:var(--brand);font-weight:600;" onclick="clearFilters()">Clear All</button>
+      </div>
+
+      <div class="filter-group">
+        <h5>Category</h5>
+        <div class="filter-options">
+          <label class="filter-option"><input type="checkbox" checked /> Home Cleaning <span class="filter-count">48</span></label>
+          <label class="filter-option"><input type="checkbox" /> Salon & Beauty <span class="filter-count">32</span></label>
+          <label class="filter-option"><input type="checkbox" /> AC & Appliance <span class="filter-count">24</span></label>
+          <label class="filter-option"><input type="checkbox" /> Electrician <span class="filter-count">19</span></label>
+          <label class="filter-option"><input type="checkbox" /> Plumbing <span class="filter-count">15</span></label>
+          <label class="filter-option"><input type="checkbox" /> Carpentry <span class="filter-count">11</span></label>
+          <label class="filter-option"><input type="checkbox" /> Painting <span class="filter-count">8</span></label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h5>Price Range</h5>
+        <input type="range" class="range-slider" min="199" max="2999" value="1500" id="price-range" oninput="document.getElementById('price-val').textContent='₹'+this.value" />
+        <div class="range-labels">
+          <span>₹199</span>
+          <span id="price-val">₹1500</span>
+          <span>₹2999</span>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h5>Minimum Rating</h5>
+        <div class="rating-options">
+          <label class="rating-opt active">
+            <input type="radio" name="rating" checked />
+            <div class="stars">
+              <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            4+ Stars
+          </label>
+          <label class="rating-opt">
+            <input type="radio" name="rating" />
+            <div class="stars">
+              <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            3+ Stars
+          </label>
+          <label class="rating-opt">
+            <input type="radio" name="rating" />
+            Any Rating
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h5>Availability</h5>
+        <div class="filter-options">
+          <label class="filter-option"><input type="checkbox" checked /> Available Today</label>
+          <label class="filter-option"><input type="checkbox" /> Available Tomorrow</label>
+          <label class="filter-option"><input type="checkbox" /> Weekend Only</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h5>Service Duration</h5>
+        <div class="filter-options">
+          <label class="filter-option"><input type="checkbox" /> Under 1 hour</label>
+          <label class="filter-option"><input type="checkbox" checked /> 1–2 hours</label>
+          <label class="filter-option"><input type="checkbox" /> 2–4 hours</label>
+          <label class="filter-option"><input type="checkbox" /> Half day</label>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="width:100%;">Apply Filters</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      <div class="listing-header">
+        <div>
+          <h2>Home Cleaning Services</h2>
+          <p style="font-size:0.85rem;margin-top:4px;color:var(--text-3);">Showing 48 services in Mumbai</p>
+        </div>
+        <div class="listing-sort">
+          <select class="sort-select">
+            <option>Sort: Recommended</option>
+            <option>Price: Low to High</option>
+            <option>Price: High to Low</option>
+            <option>Rating: High to Low</option>
+            <option>Most Booked</option>
+          </select>
+          <div class="view-toggle">
+            <button class="view-btn active" onclick="setView('grid', this)" title="Grid view">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+            <button class="view-btn" onclick="setView('list', this)" title="List view">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filters -->
+      <div class="active-filters">
+        <span style="font-size:0.78rem;color:var(--text-3);font-weight:500;">Active:</span>
+        <div class="filter-tag">Home Cleaning <button onclick="this.closest('.filter-tag').remove()">×</button></div>
+        <div class="filter-tag">4+ Stars <button onclick="this.closest('.filter-tag').remove()">×</button></div>
+        <div class="filter-tag">1–2 hrs <button onclick="this.closest('.filter-tag').remove()">×</button></div>
+      </div>
+
+      <!-- Service Cards -->
+      <div class="services-list" id="services-list">
+
+        <a href="detail.html" class="card sl-card">
+          <div class="card-inner">
+            <div class="sl-img">
+              <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=480&q=80" alt="Full Home Deep Clean" />
+              <div style="position:absolute;top:8px;left:8px;"><span class="badge badge-brand">Popular</span></div>
+            </div>
+            <div class="sl-body">
+              <div class="sl-category">Home Cleaning</div>
+              <div class="sl-title">Full Home Deep Clean</div>
+              <div class="sl-desc">Thorough cleaning of all rooms including kitchen & bathrooms with professional-grade equipment.</div>
+              <div class="sl-meta">
+                <div class="sl-meta-item">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  3–4 hrs
+                </div>
+                <div class="sl-meta-item">
+                  <svg class="star-svg star-filled" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  4.9 (1.2k reviews)
+                </div>
+              </div>
+              <div class="sl-footer" style="margin-top:14px;">
+                <div class="sl-price">₹1,499 <sub>onwards</sub></div>
+                <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="detail.html" class="card sl-card">
+          <div class="card-inner">
+            <div class="sl-img">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=480&q=80" alt="Bathroom Cleaning" />
+            </div>
+            <div class="sl-body">
+              <div class="sl-category">Home Cleaning</div>
+              <div class="sl-title">Bathroom Deep Clean</div>
+              <div class="sl-desc">Scrubbing tiles, unclogging drains, and disinfecting toilets & sinks with hospital-grade cleaners.</div>
+              <div class="sl-meta">
+                <div class="sl-meta-item">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  1–2 hrs
+                </div>
+                <div class="sl-meta-item">
+                  <svg class="star-svg star-filled" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  4.7 (890 reviews)
+                </div>
+              </div>
+              <div class="sl-footer" style="margin-top:14px;">
+                <div class="sl-price">₹699 <sub>onwards</sub></div>
+                <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="detail.html" class="card sl-card">
+          <div class="card-inner">
+            <div class="sl-img">
+              <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=480&q=80" alt="Kitchen Cleaning" />
+              <div style="position:absolute;top:8px;left:8px;"><span class="badge badge-warning">Trending</span></div>
+            </div>
+            <div class="sl-body">
+              <div class="sl-category">Home Cleaning</div>
+              <div class="sl-title">Kitchen Deep Clean</div>
+              <div class="sl-desc">Chimney cleaning, gas stove scrubbing, cabinet interiors & exhaust fan service.</div>
+              <div class="sl-meta">
+                <div class="sl-meta-item">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  2–3 hrs
+                </div>
+                <div class="sl-meta-item">
+                  <svg class="star-svg star-filled" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  4.8 (2.1k reviews)
+                </div>
+              </div>
+              <div class="sl-footer" style="margin-top:14px;">
+                <div class="sl-price">₹999 <sub>onwards</sub></div>
+                <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="detail.html" class="card sl-card">
+          <div class="card-inner">
+            <div class="sl-img">
+              <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=480&q=80" alt="Sofa Cleaning" />
+            </div>
+            <div class="sl-body">
+              <div class="sl-category">Home Cleaning</div>
+              <div class="sl-title">Sofa & Carpet Cleaning</div>
+              <div class="sl-desc">Professional steam cleaning for sofas, mattresses, and carpets. Allergen removal guaranteed.</div>
+              <div class="sl-meta">
+                <div class="sl-meta-item">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  2–3 hrs
+                </div>
+                <div class="sl-meta-item">
+                  <svg class="star-svg star-filled" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  4.6 (640 reviews)
+                </div>
+              </div>
+              <div class="sl-footer" style="margin-top:14px;">
+                <div class="sl-price">₹1,199 <sub>onwards</sub></div>
+                <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="detail.html" class="card sl-card">
+          <div class="card-inner">
+            <div class="sl-img">
+              <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?w=480&q=80" alt="Post Renovation" />
+              <div style="position:absolute;top:8px;left:8px;"><span class="badge badge-brand">New</span></div>
+            </div>
+            <div class="sl-body">
+              <div class="sl-category">Home Cleaning</div>
+              <div class="sl-title">Post-Renovation Clean</div>
+              <div class="sl-desc">Dust & debris removal after construction — windows, floors, and surfaces restored to pristine condition.</div>
+              <div class="sl-meta">
+                <div class="sl-meta-item">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  4–6 hrs
+                </div>
+                <div class="sl-meta-item">
+                  <svg class="star-svg star-filled" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  4.5 (220 reviews)
+                </div>
+              </div>
+              <div class="sl-footer" style="margin-top:14px;">
+                <div class="sl-price">₹2,499 <sub>onwards</sub></div>
+                <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="detail.html" class="card sl-card">
+          <div class="card-inner">
+            <div class="sl-img">
+              <img src="https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=480&q=80" alt="Laundry" />
+            </div>
+            <div class="sl-body">
+              <div class="sl-category">Home Cleaning</div>
+              <div class="sl-title">Laundry & Ironing</div>
+              <div class="sl-desc">Wash, dry, fold and iron — delivered back to your doorstep within 24 hours.</div>
+              <div class="sl-meta">
+                <div class="sl-meta-item">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  24 hrs turnaround
+                </div>
+                <div class="sl-meta-item">
+                  <svg class="star-svg star-filled" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  4.4 (1.8k reviews)
+                </div>
+              </div>
+              <div class="sl-footer" style="margin-top:14px;">
+                <div class="sl-price">₹199 <sub>/ kg</sub></div>
+                <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <button class="page-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">…</button>
+        <button class="page-btn">8</button>
+        <button class="page-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- FOOTER (compact) -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <p>© 2025 ServeEase Technologies Pvt. Ltd.</p>
+      <div style="display:flex;gap:20px;font-size:0.8rem;">
+        <a href="index.html" style="color:rgba(255,255,255,0.6);">Home</a>
+        <a href="#" style="color:rgba(255,255,255,0.6);">Privacy</a>
+        <a href="#" style="color:rgba(255,255,255,0.6);">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (!isDark) icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    else icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+  }
+
+  function setView(mode, btn) {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const list = document.getElementById('services-list');
+    if (mode === 'list') { list.classList.add('list-view'); }
+    else { list.classList.remove('list-view'); }
+  }
+
+  function clearFilters() {
+    document.querySelectorAll('.filter-option input[type=checkbox]').forEach(c => c.checked = false);
+    document.querySelectorAll('.filter-tag').forEach(t => t.remove());
+  }
+
+  function showToast(msg, type='info') {
+    const icons = { success: '<svg class="toast-icon" fill="none" stroke="#22C55E" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>', info: '<svg class="toast-icon" fill="none" stroke="#5B4FFF" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' };
+    const container = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = (icons[type]||icons.info) + `<span>${msg}</span>`;
+    container.appendChild(t);
+    setTimeout(() => { t.classList.add('removing'); setTimeout(()=>t.remove(),300); }, 3000);
+  }
+</script>
+</body>
+</html>

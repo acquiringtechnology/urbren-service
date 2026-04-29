@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServeEase — Home Services at Your Doorstep</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* ---- Hero ---- */
+    .hero {
+      background: linear-gradient(135deg, #1a1544 0%, #2d1f6e 50%, #1a1544 100%);
+      padding: 72px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(91,79,255,0.3) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: 10%;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,107,53,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-content h1 {
+      color: #fff;
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+    .hero-content h1 span { color: #FF6B35; }
+    .hero-content p {
+      color: rgba(255,255,255,0.72);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+      max-width: 440px;
+    }
+    .hero-search {
+      display: flex;
+      gap: 0;
+      background: #fff;
+      border-radius: var(--radius-full);
+      padding: 6px;
+      box-shadow: var(--shadow-lg);
+      max-width: 520px;
+    }
+    .hero-search input {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+      background: transparent;
+      color: var(--text);
+    }
+    .hero-search input::placeholder { color: var(--text-3); }
+    .hero-stats { display: flex; gap: 28px; margin-top: 28px; }
+    .hero-stat {}
+    .hero-stat .num { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .hero-stat .lbl { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+    .hero-image-wrap {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+    }
+    .hero-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-badge {
+      position: absolute;
+      bottom: 16px; left: 16px;
+      background: rgba(255,255,255,0.95);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .hero-badge-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-light);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-badge .title { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .hero-badge .sub { font-size: 0.72rem; color: var(--text-3); }
+    .floating-card {
+      position: absolute;
+      top: 16px; right: -8px;
+      background: rgba(255,255,255,0.95);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .fc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+    .floating-card span { font-size: 0.78rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    /* ---- Categories ---- */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 16px;
+    }
+    .cat-card {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 20px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .cat-card:hover { border-color: var(--brand); box-shadow: var(--shadow-md); transform: translateY(-4px); background: var(--brand-light); }
+    .cat-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .cat-card span { font-size: 0.78rem; font-weight: 600; color: var(--text-2); text-align: center; line-height: 1.3; }
+    .cat-card:hover span { color: var(--brand); }
+
+    /* ---- Service Cards ---- */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .service-card { cursor: pointer; }
+    .service-img {
+      width: 100%; aspect-ratio: 16/10;
+      background: var(--surface2);
+      overflow: hidden;
+      position: relative;
+    }
+    .service-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .service-card:hover .service-img img { transform: scale(1.06); }
+    .service-img .tag-over {
+      position: absolute; top: 10px; left: 10px;
+    }
+    .service-body { padding: 16px; }
+    .service-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .service-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .service-desc { font-size: 0.8rem; color: var(--text-3); margin-bottom: 12px; line-height: 1.5; }
+    .service-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .service-price { font-size: 1rem; font-weight: 800; color: var(--brand); font-family: var(--font-display); }
+    .service-price span { font-size: 0.75rem; font-weight: 400; color: var(--text-3); }
+    .star-row { display: flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--text-2); }
+
+    /* ---- Professionals ---- */
+    .pros-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .pro-card { cursor: pointer; }
+    .pro-img-wrap {
+      position: relative;
+      aspect-ratio: 3/2;
+      overflow: hidden;
+      background: var(--surface2);
+    }
+    .pro-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .pro-card:hover .pro-img-wrap img { transform: scale(1.05); }
+    .pro-verified {
+      position: absolute; top: 8px; right: 8px;
+      background: var(--success);
+      color: #fff; border-radius: var(--radius-full);
+      font-size: 0.7rem; font-weight: 700;
+      padding: 3px 9px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .pro-body { padding: 14px; }
+    .pro-name { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .pro-role { font-size: 0.78rem; color: var(--text-3); margin-bottom: 8px; }
+    .pro-footer { display: flex; align-items: center; justify-content: space-between; }
+    .pro-rate { font-size: 0.85rem; font-weight: 700; color: var(--brand); }
+    .pro-jobs { font-size: 0.75rem; color: var(--text-3); }
+
+    /* ---- Testimonials ---- */
+    .testimonials-section { background: var(--brand-light); }
+    [data-theme="dark"] .testimonials-section { background: rgba(91,79,255,0.07); }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .testi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all var(--transition);
+    }
+    .testi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+    .testi-quote { font-size: 2rem; color: var(--brand); margin-bottom: 8px; line-height: 1; font-family: Georgia, serif; }
+    .testi-text { font-size: 0.875rem; line-height: 1.75; color: var(--text-2); margin-bottom: 16px; }
+    .testi-author { display: flex; align-items: center; gap: 10px; }
+    .testi-author img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+    .testi-name { font-size: 0.875rem; font-weight: 700; color: var(--text); }
+    .testi-city { font-size: 0.75rem; color: var(--text-3); }
+    .video-placeholder {
+      background: linear-gradient(135deg, #1a1544, #2d1f6e);
+      border-radius: var(--radius-xl);
+      aspect-ratio: 16/9;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition);
+    }
+    .video-placeholder:hover { box-shadow: var(--shadow-brand); transform: scale(1.01); }
+    .play-btn {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.95);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      transition: transform var(--transition);
+    }
+    .video-placeholder:hover .play-btn { transform: scale(1.1); }
+    .video-label {
+      position: absolute; bottom: 16px; left: 16px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.85rem; font-weight: 600;
+    }
+
+    /* ---- How It Works ---- */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+    .how-grid::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .how-step { text-align: center; position: relative; z-index: 1; }
+    .how-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: var(--shadow-brand);
+    }
+    .how-step h4 { margin-bottom: 6px; }
+    .how-step p { font-size: 0.83rem; }
+
+    /* ---- Promo Banner ---- */
+    .promo-banner {
+      background: linear-gradient(135deg, #5B4FFF 0%, #FF6B35 100%);
+      border-radius: var(--radius-xl);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+    .promo-banner::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: 200px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+    .promo-banner h2 { color: #fff; margin-bottom: 8px; }
+    .promo-banner p { color: rgba(255,255,255,0.82); max-width: 380px; }
+    .btn-white {
+      padding: 12px 28px;
+      background: #fff;
+      color: var(--brand);
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all var(--transition);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .categories-grid { grid-template-columns: repeat(4, 1fr); }
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .pros-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-grid::before { display: none; }
+      .testimonials-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-image-wrap { display: none; }
+      .categories-grid { grid-template-columns: repeat(4, 1fr); }
+      .promo-banner { flex-direction: column; text-align: center; padding: 32px 24px; }
+    }
+    @media (max-width: 480px) {
+      .categories-grid { grid-template-columns: repeat(4, 1fr); }
+      .services-grid { grid-template-columns: 1fr; }
+      .pros-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">
+    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="28" height="28" rx="8" fill="#5B4FFF"/>
+      <path d="M7 14C7 10.134 10.134 7 14 7C17.866 7 21 10.134 21 14" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="14" cy="18" r="3" fill="white"/>
+    </svg>
+    ServeEase
+  </a>
+  <div class="navbar-location">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span>Mumbai</span>
+    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+  <div class="navbar-search">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search for services, professionals…" />
+  </div>
+  <div class="navbar-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+      <svg id="theme-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <a href="dashboard.html" class="btn-ghost">Dashboard</a>
+    <button class="btn-primary" onclick="openModal('login-modal')">Login</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div style="margin-bottom:14px;">
+          <span class="badge badge-brand" style="background:rgba(91,79,255,0.25);color:#b4afff;">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+            Trusted by 2M+ customers
+          </span>
+        </div>
+        <h1>Home Services <span>Delivered</span> with Excellence</h1>
+        <p>Book skilled professionals for cleaning, repairs, beauty & more — right to your doorstep in Mumbai, Bangalore & Chennai.</p>
+        <div class="hero-search">
+          <svg width="18" height="18" fill="none" stroke="#9899B3" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="What service do you need?" />
+          <button class="btn-primary" style="padding:10px 24px;">Search</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="num">50K+</div><div class="lbl">Professionals</div></div>
+          <div class="hero-stat"><div class="num">2M+</div><div class="lbl">Bookings Done</div></div>
+          <div class="hero-stat"><div class="num">4.8★</div><div class="lbl">Avg Rating</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="hero-image-wrap">
+          <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=640&q=80" alt="Professional cleaning service" />
+          <div class="hero-badge">
+            <div class="hero-badge-icon">
+              <svg width="20" height="20" fill="none" stroke="#5B4FFF" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <div class="title">Verified Professionals</div>
+              <div class="sub">Background-checked & trained</div>
+            </div>
+          </div>
+          <div class="floating-card">
+            <div class="fc-dot"></div>
+            <span>Rajesh K. is on the way</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>What do you need today?</h2>
+      <p>Choose from 50+ services crafted for your home & lifestyle needs.</p>
+    </div>
+    <div class="categories-grid">
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#EEF0FF;">🧹</div>
+        <span>Home Cleaning</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#FFF0F5;">💅</div>
+        <span>Salon & Spa</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#FFFBEB;">❄️</div>
+        <span>AC Repair</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#FFF0EB;">⚡</div>
+        <span>Electrician</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#EFF9FF;">🔧</div>
+        <span>Plumbing</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#F0FFF4;">🎨</div>
+        <span>Painting</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#FFF5F5;">🚪</div>
+        <span>Carpentry</span>
+      </a>
+      <a href="listing.html" class="cat-card">
+        <div class="cat-icon" style="background:#F5F0FF;">🐾</div>
+        <span>Pet Care</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section-sm" style="background:var(--surface2);">
+  <div class="container">
+    <div class="section-header" style="text-align:center;">
+      <h2>How ServeEase Works</h2>
+      <p style="margin:0 auto;">Book a service in minutes — fast, easy, reliable.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <h4>Choose a Service</h4>
+        <p>Browse 50+ home services and pick the one you need.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <h4>Select a Slot</h4>
+        <p>Pick your preferred date and time — we're available 7 days a week.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <h4>Professional Arrives</h4>
+        <p>A verified expert arrives at your door with all the tools.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <h4>Pay & Review</h4>
+        <p>Pay securely online and share your feedback afterwards.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECOMMENDED SERVICES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header section-header-row">
+      <div>
+        <h2>Recommended For You</h2>
+        <p>Top-rated services loved by customers in Mumbai.</p>
+      </div>
+      <a href="listing.html" class="btn-outline">View All</a>
+    </div>
+    <div class="services-grid">
+      <!-- Card 1 -->
+      <a href="detail.html" class="card service-card">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=480&q=80" alt="Deep Clean" />
+          <div class="tag-over"><span class="badge badge-brand">Popular</span></div>
+        </div>
+        <div class="service-body">
+          <div class="star-row">
+            <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>4.9</span>
+            <span style="color:var(--text-3)">(1.2k)</span>
+          </div>
+          <div class="service-title">Full Home Deep Clean</div>
+          <div class="service-desc">Complete home sanitization including kitchen, bathrooms, and living areas.</div>
+          <div class="service-footer">
+            <div class="service-price">₹1,499 <span>onwards</span></div>
+            <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+          </div>
+        </div>
+      </a>
+      <!-- Card 2 -->
+      <a href="detail.html" class="card service-card">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=480&q=80" alt="Salon" />
+          <div class="tag-over"><span class="badge" style="background:#fff0f5;color:#d63384;">New</span></div>
+        </div>
+        <div class="service-body">
+          <div class="star-row">
+            <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>4.8</span>
+            <span style="color:var(--text-3)">(876)</span>
+          </div>
+          <div class="service-title">Women's Salon at Home</div>
+          <div class="service-desc">Haircut, facial, waxing & pedicure — professional salon from your couch.</div>
+          <div class="service-footer">
+            <div class="service-price">₹799 <span>onwards</span></div>
+            <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+          </div>
+        </div>
+      </a>
+      <!-- Card 3 -->
+      <a href="detail.html" class="card service-card">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=480&q=80" alt="AC Service" />
+        </div>
+        <div class="service-body">
+          <div class="star-row">
+            <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>4.7</span>
+            <span style="color:var(--text-3)">(2.1k)</span>
+          </div>
+          <div class="service-title">AC Service & Repair</div>
+          <div class="service-desc">Gas refill, deep cleaning, and complete diagnostics for all AC brands.</div>
+          <div class="service-footer">
+            <div class="service-price">₹499 <span>onwards</span></div>
+            <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+          </div>
+        </div>
+      </a>
+      <!-- Card 4 -->
+      <a href="detail.html" class="card service-card">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=480&q=80" alt="Electrician" />
+          <div class="tag-over"><span class="badge badge-warning">High Demand</span></div>
+        </div>
+        <div class="service-body">
+          <div class="star-row">
+            <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>4.6</span>
+            <span style="color:var(--text-3)">(3.4k)</span>
+          </div>
+          <div class="service-title">Electrician Services</div>
+          <div class="service-desc">Wiring, fan installation, switchboard repair & more, done safely.</div>
+          <div class="service-footer">
+            <div class="service-price">₹299 <span>onwards</span></div>
+            <button class="btn-primary" style="padding:7px 16px;font-size:0.8rem;" onclick="event.preventDefault();window.location='booking.html'">Book Now</button>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TOP PROFESSIONALS -->
+<section class="section" style="background:var(--surface2);">
+  <div class="container">
+    <div class="section-header section-header-row">
+      <div>
+        <h2>Top Professionals Near You</h2>
+        <p>Handpicked experts with verified backgrounds and stellar reviews.</p>
+      </div>
+      <a href="listing.html" class="btn-outline">Browse All</a>
+    </div>
+    <div class="pros-grid">
+      <a href="detail.html" class="card pro-card">
+        <div class="pro-img-wrap">
+          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80" alt="Rajesh Kumar" />
+          <div class="pro-verified">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+            Verified
+          </div>
+        </div>
+        <div class="pro-body">
+          <div class="pro-name">Rajesh Kumar</div>
+          <div class="pro-role">Electrician · 8 yrs exp</div>
+          <div class="pro-footer">
+            <div class="star-row">
+              <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span style="font-weight:700">4.9</span>
+            </div>
+            <div class="pro-rate">₹599/hr</div>
+            <div class="pro-jobs">320 jobs</div>
+          </div>
+        </div>
+      </a>
+      <a href="detail.html" class="card pro-card">
+        <div class="pro-img-wrap">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80" alt="Priya Sharma" />
+          <div class="pro-verified">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+            Verified
+          </div>
+        </div>
+        <div class="pro-body">
+          <div class="pro-name">Priya Sharma</div>
+          <div class="pro-role">Beauty Expert · 5 yrs exp</div>
+          <div class="pro-footer">
+            <div class="star-row">
+              <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span style="font-weight:700">4.8</span>
+            </div>
+            <div class="pro-rate">₹449/hr</div>
+            <div class="pro-jobs">218 jobs</div>
+          </div>
+        </div>
+      </a>
+      <a href="detail.html" class="card pro-card">
+        <div class="pro-img-wrap">
+          <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=400&q=80" alt="Arjun Mehta" />
+          <div class="pro-verified">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+            Verified
+          </div>
+        </div>
+        <div class="pro-body">
+          <div class="pro-name">Arjun Mehta</div>
+          <div class="pro-role">Plumber · 11 yrs exp</div>
+          <div class="pro-footer">
+            <div class="star-row">
+              <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span style="font-weight:700">4.7</span>
+            </div>
+            <div class="pro-rate">₹499/hr</div>
+            <div class="pro-jobs">455 jobs</div>
+          </div>
+        </div>
+      </a>
+      <a href="detail.html" class="card pro-card">
+        <div class="pro-img-wrap">
+          <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&q=80" alt="Sneha Iyer" />
+          <div class="pro-verified">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+            Verified
+          </div>
+        </div>
+        <div class="pro-body">
+          <div class="pro-name">Sneha Iyer</div>
+          <div class="pro-role">AC Technician · 6 yrs exp</div>
+          <div class="pro-footer">
+            <div class="star-row">
+              <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span style="font-weight:700">4.6</span>
+            </div>
+            <div class="pro-rate">₹549/hr</div>
+            <div class="pro-jobs">189 jobs</div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials-section">
+  <div class="container">
+    <div class="section-header" style="text-align:center;">
+      <h2>What Our Customers Say</h2>
+      <p style="margin:0 auto;">Real reviews from real people who trust ServeEase.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;">
+      <div>
+        <div class="testimonials-grid" style="grid-template-columns:1fr;">
+          <div class="testi-card">
+            <div class="testi-quote">"</div>
+            <div class="testi-text">The cleaning team was incredibly professional. They arrived on time, used their own equipment, and left my apartment spotless. Best ₹1,499 I ever spent!</div>
+            <div class="testi-author">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=84&q=80" alt="Ananya R" />
+              <div>
+                <div class="testi-name">Ananya Reddy</div>
+                <div class="testi-city">Mumbai • Home Cleaning</div>
+              </div>
+              <div class="stars" style="margin-left:auto">
+                <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star-svg star-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card" style="margin-top:16px;">
+            <div class="testi-quote">"</div>
+            <div class="testi-text">Priya did an amazing facial at home. Super convenient, great results — and way cheaper than a salon. ServeEase is my go-to now!</div>
+            <div class="testi-author">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=84&q=80" alt="Kavya M" />
+              <div>
+                <div class="testi-name">Kavya Menon</div>
+                <div class="testi-city">Bangalore • Salon at Home</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="video-placeholder">
+          <div class="play-btn">
+            <svg width="24" height="24" fill="var(--brand)" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="video-label">Watch how ServeEase works →</div>
+        </div>
+        <div class="testi-card" style="margin-top:16px;">
+          <div class="testi-quote">"</div>
+          <div class="testi-text">Rajesh fixed my electrical issue in under an hour! Clean, professional, and transparent pricing. No hidden charges — just great service.</div>
+          <div class="testi-author">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=84&q=80" alt="Vikram S" />
+            <div>
+              <div class="testi-name">Vikram Sinha</div>
+              <div class="testi-city">Chennai • Electrician</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMO -->
+<section class="section">
+  <div class="container">
+    <div class="promo-banner">
+      <div>
+        <h2>Get ₹300 Off Your First Booking</h2>
+        <p>New to ServeEase? Use code <strong style="color:#fff;">FIRST300</strong> at checkout and save big on any service.</p>
+      </div>
+      <a href="booking.html" class="btn-white">Claim Offer →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="navbar-logo logo" style="font-size:1.3rem;margin-bottom:12px;">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:24px;height:24px;">
+            <rect width="28" height="28" rx="8" fill="#5B4FFF"/>
+            <path d="M7 14C7 10.134 10.134 7 14 7C17.866 7 21 10.134 21 14" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="14" cy="18" r="3" fill="white"/>
+          </svg>
+          ServeEase
+        </div>
+        <p>India's most trusted home services marketplace. Quality professionals, transparent pricing, guaranteed satisfaction.</p>
+        <div class="social-links" style="margin-top:20px;">
+          <a href="#" class="social-link" aria-label="Twitter">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="Instagram">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="LinkedIn">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Services</h5>
+        <a href="listing.html">Home Cleaning</a>
+        <a href="listing.html">Salon & Beauty</a>
+        <a href="listing.html">Electrician</a>
+        <a href="listing.html">Plumbing</a>
+        <a href="listing.html">AC Repair</a>
+        <a href="listing.html">Painting</a>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Blog</a>
+        <a href="#">Press</a>
+        <a href="#">Partner With Us</a>
+      </div>
+      <div class="footer-col">
+        <h5>Support</h5>
+        <a href="#">Help Center</a>
+        <a href="#">Safety</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="dashboard.html">My Account</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ServeEase Technologies Pvt. Ltd. All rights reserved.</p>
+      <p>Available in Mumbai · Bangalore · Chennai · Delhi · Pune</p>
+    </div>
+  </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal" onclick="if(event.target===this)closeModal('login-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Welcome Back 👋</h3>
+      <button class="modal-close" onclick="closeModal('login-modal')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="input-wrap">
+        <label>Phone Number</label>
+        <div style="display:flex;gap:8px;">
+          <select class="input-field" style="width:80px;">
+            <option>+91</option>
+            <option>+1</option>
+          </select>
+          <input class="input-field" type="tel" placeholder="Enter your phone number" />
+        </div>
+      </div>
+      <div class="input-wrap">
+        <label>Password</label>
+        <input class="input-field" type="password" placeholder="Enter password" />
+      </div>
+      <button class="btn-primary" style="width:100%;padding:12px;font-size:0.95rem;" onclick="closeModal('login-modal');showToast('Logged in successfully!','success');window.location='dashboard.html'">Login</button>
+      <div style="text-align:center;font-size:0.85rem;color:var(--text-3);">Don't have an account? <a href="#" style="color:var(--brand);font-weight:600;">Sign up free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  /* Theme Toggle */
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (!isDark) {
+      icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    } else {
+      icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+    }
+  }
+
+  /* Modal */
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  /* Toast */
+  function showToast(msg, type='info') {
+    const icons = {
+      success: '<svg class="toast-icon" fill="none" stroke="#22C55E" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      info: '<svg class="toast-icon" fill="none" stroke="#5B4FFF" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'
+    };
+    const container = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = (icons[type]||icons.info) + `<span>${msg}</span>`;
+    container.appendChild(t);
+    setTimeout(() => { t.classList.add('removing'); setTimeout(()=>t.remove(),300); }, 3000);
+  }
+</script>
+</body>
+</html>
